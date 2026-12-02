@@ -1,8 +1,8 @@
-_Last updated: November 17, 2026_
+_Last updated: December 2, 2026_
 
 **Ask the Maize PanGenome questions with an AI assistant**
 
-You can ask questions about the Gramene Maize PanGenome in plain language and let an AI assistant look up the answers: genes and their function, orthologs and gene trees, presence and absence across the maize genomes, transcription factor families, expression, and lines that carry loss-of-function alleles. This server holds Maize PanGenome release 6, with 56 _Zea_ genomes (B73, the NAM founders, other inbreds and teosintes) plus sorghum, rice, Arabidopsis and other reference species.
+You can ask questions about the Gramene Maize PanGenome in plain language and let an AI assistant look up the answers: genes and their function, orthologs and gene trees, presence and absence across the maize genomes, transcription factor families, expression, lines that carry loss-of-function alleles, and synteny with sorghum and rice. You can also BLAST your own sequences against the maize genomes. This server holds Maize PanGenome release 6, with 56 _Zea_ genomes (B73, the NAM founders, other inbreds and teosintes) plus sorghum, rice, Arabidopsis and other reference species.
 
 The connection uses the Model Context Protocol (MCP), an open standard that lets an AI assistant call tools on a remote server. The Maize PanGenome MCP server is free and read-only, and it needs no account or sign-in with us. This guide uses Claude because it supports MCP servers on its free plan; other assistants are covered [further down](#other-ai-tools).
 
@@ -108,6 +108,13 @@ For the gene tree that contains wx1 (Zm00001eb378140), how many member genes doe
 ```
 Copy counts per genome for the whole starch synthase gene family, not for wx1 alone.
 
+### Synteny
+
+```
+What is the syntenic region of tb1 (Zm00001eb054440) in sorghum and rice?
+```
+Synteny blocks from the Compara analysis, with the partner chromosome, interval and orientation. B73 v5 also has blocks with the other maize inbreds.
+
 ### Transcription factors
 
 ```
@@ -158,7 +165,21 @@ Give me the protein sequences of Zm00001eb378140 in FASTA format.
 ```
 Protein sequence of each transcript; genomic, cDNA and CDS are also available.
 
-**Not on this site:** maize QTL and variant (rsID) lookups. The QTL records here describe rice and sorghum, so a trait question returns QTL in those species.
+### BLAST
+
+```
+BLAST the tb1 protein (Zm00001eb054440) against Mo17 and sorghum BTx623. Give the best hit in each with its identity.
+```
+A protein search of two genomes; the best hits are the tb1 genes of Mo17 and sorghum.
+
+```
+Where does this sequence map in B73 v5, Mo17 and W22? Search the whole genomes, not just the genes, and tell me which genes are at each hit.
+>my_sequence
+<paste your DNA or protein sequence here>
+```
+A BLAST search of the assemblies. Each hit is a locus with the genes annotated there; a locus with no genes is unannotated on this site.
+
+**Not on this site:** maize QTL, lists of the loss-of-function variants in a gene (the germplasm question above does work), and variant (rsID) lookups. The QTL records here describe rice and sorghum, so a trait question returns QTL in those species.
 
 ## 5. Browse a gene tree
 
@@ -180,6 +201,8 @@ The viewer appears in assistants that support MCP Apps, which include Claude on 
 - **Name the genome.** Gene IDs and coordinates differ between assemblies. Say "in B73 v5" for the reference, or name the line (Mo17, CML247, a teosinte) when you mean another genome. B73 v3 and v4 gene models are here too.
 - **Be specific.** Name the organ ("inflorescence", "root") and say how to rank or filter. "Rank by root expression and ortholog function" gives a more repeatable answer than "find the best candidates".
 - **Ask for counts before lists.** "How many genes…" is quick; a list of several thousand genes is long and will be cut short.
+- **Ask for orthologs before BLAST.** For a gene that is already on this site, its orthologs from the curated gene trees are quicker and more reliable. Use BLAST for your own sequences, for genomes outside the gene trees, or to look for unannotated copies. One BLAST search covers up to four genomes, with a query of up to 20 kb of DNA or 5,000 amino acids. A search of a whole genome can take a minute; if it is still running, the assistant collects the result when it is ready.
+- **Synteny finds regions, not genes.** A syntenic block can be megabases long. To find the matching gene, ask for the ortholog; to see what lies in the matching region, ask for the genes in it.
 - **Expression and germplasm answers start as summaries.** A gene can have hundreds of expression samples or carrier lines, so the assistant first gets the highlights: tissues, strongest contrasts, counts and examples. Ask for "every sample in root" or "the full list of lines" when you need more.
 - **Expect IDs, not summaries, for papers.** The assistant returns PubMed IDs; it can only summarise the papers if it also has a literature tool.
 - **Ask for links.** The assistant can give the Maize PanGenome site links for the genes it reports, so you can check them in the browser.
@@ -212,6 +235,8 @@ You do not need to name these tools; the assistant picks them. The table is here
 | `vep_for_gene` | Germplasm carrying predicted loss-of-function alleles of a gene |
 | `pubmed_for_genes` | Publications linked to genes |
 | `gene_sequence` | Genomic, cDNA, CDS or protein sequence |
+| `blast_search` | BLASTs a DNA or protein sequence against up to four genomes and returns the matching genes, or the genomic loci and the genes there |
+| `synteny_blocks` | The syntenic regions of other genomes for a gene or interval, and which chromosomes correspond between two genomes |
 | `mongo_find`, `mongo_lookup_by_ids` | Full records for genes, gene trees, genomes, ontology terms, pathways and QTL |
 
 ## Privacy

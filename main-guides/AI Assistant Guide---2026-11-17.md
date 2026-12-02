@@ -1,8 +1,8 @@
-_Last updated: November 17, 2026_
+_Last updated: December 2, 2026_
 
 **Ask Gramene questions with an AI assistant**
 
-You can ask questions about Gramene's comparative plant genomics data in plain language and let an AI assistant look up the answers: genes and their function, orthologs and gene families across species, expression, pathways and rice QTL. This server holds Gramene release 70, with 267 plant and algal genomes, including pan-genome sets for barley (77 genomes), oats (33), rice (26) and wheat (24).
+You can ask questions about Gramene's comparative plant genomics data in plain language and let an AI assistant look up the answers: genes and their function, orthologs and gene families across species, expression, pathways, rice QTL and synteny, and you can BLAST your own sequences. This server holds Gramene release 70, with 267 plant and algal genomes, including pan-genome sets for barley (77 genomes), oats (33), rice (26) and wheat (24).
 
 The connection uses the Model Context Protocol (MCP), an open standard that lets an AI assistant call tools on a remote server. The Gramene MCP server is free and read-only, and it needs no account or sign-in with us. This guide uses Claude because it supports MCP servers on its free plan; other assistants are covered [further down](#other-ai-tools).
 
@@ -120,6 +120,18 @@ Which wheat assemblies have a gene named Rht-B1, and where is it in each?
 ```
 Name search across the wheat pan-genome.
 
+### Synteny
+
+```
+What is the syntenic region of the wheat gene Rht-B1 (TraesCS4B02G043100) in barley, rye and Aegilops tauschii?
+```
+Synteny blocks from the Compara analysis, with the partner chromosome, interval and orientation of each.
+
+```
+Which genomes have synteny data with Arabidopsis thaliana on this site?
+```
+Synteny here is computed against a few reference genomes for each species, so check what exists before asking about a pair.
+
 ### Expression
 
 ```
@@ -156,7 +168,21 @@ Give me the protein sequence of AT5G10140 in FASTA format.
 ```
 Protein sequence of each transcript; genomic, cDNA and CDS are also available.
 
-**Not on this site:** germplasm with loss-of-function alleles, and variant (rsID) lookups. For those, use the [SorghumBase](https://www.sorghumbase.org), [rice](https://oryza.gramene.org) or [maize](https://maize-pangenome.gramene.org) servers. QTL on this site are rice QTL from the Gramene QTL database and sorghum QTL from the Sorghum QTL Atlas.
+### BLAST
+
+```
+BLAST the FLC protein (AT5G10140) against Brassica rapa and rice. Which hits look like true FLC copies, and which are other MADS-box genes?
+```
+A protein search of two genomes. The Brassica rapa FLC copies match at more than 80% identity; the rice hits are more distant MADS-box genes.
+
+```
+Where does this sequence map in Brassica rapa and Brassica oleracea? Search the whole genomes, not just the genes, and tell me which genes are at each hit.
+>my_sequence
+<paste your DNA or protein sequence here>
+```
+A BLAST search of the assemblies. Each hit is a locus with the genes annotated there; a locus with no genes is unannotated on this site.
+
+**Not on this site:** germplasm with loss-of-function alleles, and variant (rsID) lookups. For those, use the [SorghumBase](https://www.sorghumbase.org), [rice](https://oryza.gramene.org) or [maize](https://maize-pangenome.gramene.org) servers. Lists of the loss-of-function variants in a gene are available here for sorghum BTx623 genes only. QTL on this site are rice QTL from the Gramene QTL database and sorghum QTL from the Sorghum QTL Atlas.
 
 ## 5. Browse a gene tree
 
@@ -178,6 +204,8 @@ The viewer appears in assistants that support MCP Apps, which include Claude on 
 - **Name the genome.** With 267 genomes, a gene symbol often matches several species. Say "in Arabidopsis" or "in bread wheat (Chinese Spring)", and for the cereal pan-genomes name the cultivar.
 - **Be specific.** Name the organ ("inflorescence", "root") and say how to rank or filter. "Rank by root expression and ortholog function" gives a more repeatable answer than "find the best candidates".
 - **Ask for counts before lists.** "How many genes…" is quick; a list of several thousand genes is long and will be cut short.
+- **Ask for orthologs before BLAST.** For a gene that is already on this site, its orthologs from the curated gene trees are quicker and more reliable. Use BLAST for your own sequences, for genomes outside the gene trees, or to look for unannotated copies. One BLAST search covers up to four genomes, with a query of up to 20 kb of DNA or 5,000 amino acids. A search of a whole genome can take a minute; if it is still running, the assistant collects the result when it is ready.
+- **Synteny finds regions, not genes.** A syntenic block can be megabases long. To find the matching gene, ask for the ortholog; to see what lies in the matching region, ask for the genes in it.
 - **Expression and germplasm answers start as summaries.** A gene can have hundreds of expression samples or carrier lines, so the assistant first gets the highlights: tissues, strongest contrasts, counts and examples. Ask for "every sample in root" or "the full list of lines" when you need more.
 - **Expect IDs, not summaries, for papers.** The assistant returns PubMed IDs; it can only summarise the papers if it also has a literature tool.
 - **Ask for links.** The assistant can give Gramene links for the genes it reports, so you can check them in the browser.
@@ -209,6 +237,8 @@ You do not need to name these tools; the assistant picks them. The table is here
 | `expression_for_genes` | Expression by tissue and condition from curated RNA-seq experiments |
 | `pubmed_for_genes` | Publications linked to genes |
 | `gene_sequence` | Genomic, cDNA, CDS or protein sequence |
+| `blast_search` | BLASTs a DNA or protein sequence against up to four genomes and returns the matching genes, or the genomic loci and the genes there |
+| `synteny_blocks` | The syntenic regions of other genomes for a gene or interval, and which chromosomes correspond between two genomes |
 | `mongo_find`, `mongo_lookup_by_ids` | Full records for genes, gene trees, genomes, ontology terms, pathways and QTL |
 
 ## Privacy

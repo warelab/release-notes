@@ -1,8 +1,8 @@
-_Last updated: November 17, 2026_
+_Last updated: December 2, 2026_
 
 **Ask the Grapevine PanGenome questions with an AI assistant**
 
-You can ask questions about the Gramene Grapevine PanGenome in plain language and let an AI assistant look up the answers: genes and their function, orthologs and gene trees, presence, absence and copy number across grape cultivars and wild _Vitis_ species, and expression. This server holds Grapevine PanGenome release 5, with 31 grapevine assemblies (wine and table grape cultivars, rootstock and wild species, and two versions of the PN40024 reference) plus Arabidopsis, tomato, rice, sorghum and other reference species.
+You can ask questions about the Gramene Grapevine PanGenome in plain language and let an AI assistant look up the answers: genes and their function, orthologs and gene trees, presence, absence and copy number across grape cultivars and wild _Vitis_ species, expression, and synteny with Arabidopsis and tomato. You can also BLAST your own sequences against the grape genomes. This server holds Grapevine PanGenome release 5, with 31 grapevine assemblies (wine and table grape cultivars, rootstock and wild species, and two versions of the PN40024 reference) plus Arabidopsis, tomato, rice, sorghum and other reference species.
 
 The connection uses the Model Context Protocol (MCP), an open standard that lets an AI assistant call tools on a remote server. The Grapevine PanGenome MCP server is free and read-only, and it needs no account or sign-in with us. This guide uses Claude because it supports MCP servers on its free plan; other assistants are covered [further down](#other-ai-tools).
 
@@ -113,6 +113,13 @@ How many protein-coding PN40024 v4 genes have no direct ortholog among Vitis rip
 ```
 A count across two genomes; ask for a sample of the genes if you want examples.
 
+### Synteny
+
+```
+Which tomato chromosomes correspond to each grapevine PN40024 v3 chromosome?
+```
+Chromosome correspondence from the Compara synteny blocks. Synteny on this site covers only PN40024 v3 (`VIT_` IDs), paired with Arabidopsis and tomato.
+
 ### Expression
 
 ```
@@ -144,6 +151,20 @@ Give me the protein sequence of VIT_16s0100g00780 in FASTA format.
 ```
 Protein sequence of each transcript; genomic, cDNA and CDS are also available.
 
+### BLAST
+
+```
+BLAST the protein of VIT_16s0100g00780 against Cabernet Sauvignon, Vitis riparia and PN40024 v4. How many close copies does each have?
+```
+A protein search of three genomes. Stilbene synthases are a large family of near-identical genes, so expect many hits per genome.
+
+```
+Where does this sequence map in PN40024 v4 and Chardonnay? Search the whole genomes, not just the genes, and tell me which genes are at each hit.
+>my_sequence
+<paste your DNA or protein sequence here>
+```
+A BLAST search of the assemblies. Each hit is a locus with the genes annotated there; a locus with no genes is unannotated on this site.
+
 **Not on this site:** grapevine QTL, germplasm with loss-of-function alleles, and variant (rsID) lookups. Few grapevine genes have curated publications or gene symbols, so literature questions work best through Arabidopsis or tomato orthologs, as in the example above. Most genes outside PN40024 v3 have no functional description, so search those genomes by ortholog or protein domain.
 
 ## 5. Browse a gene tree
@@ -166,6 +187,8 @@ The viewer appears in assistants that support MCP Apps, which include Claude on 
 - **Name the genome.** Two versions of the PN40024 reference are here: PN40024 v3 (the 12X gene models, `VIT_…` IDs) and PN40024 v4 (`Vitvi…` IDs). Say which you mean, or name the cultivar (Chardonnay, Cabernet Sauvignon, Merlot) when you mean another genome.
 - **Be specific.** Name the organ ("inflorescence", "root") and say how to rank or filter. "Rank by root expression and ortholog function" gives a more repeatable answer than "find the best candidates".
 - **Ask for counts before lists.** "How many genes…" is quick; a list of several thousand genes is long and will be cut short.
+- **Ask for orthologs before BLAST.** For a gene that is already on this site, its orthologs from the curated gene trees are quicker and more reliable. Use BLAST for your own sequences, for genomes outside the gene trees, or to look for unannotated copies. One BLAST search covers up to four genomes, with a query of up to 20 kb of DNA or 5,000 amino acids. A search of a whole genome can take a minute; if it is still running, the assistant collects the result when it is ready.
+- **Synteny finds regions, not genes.** A syntenic block can be megabases long. To find the matching gene, ask for the ortholog; to see what lies in the matching region, ask for the genes in it.
 - **Expression and germplasm answers start as summaries.** A gene can have hundreds of expression samples or carrier lines, so the assistant first gets the highlights: tissues, strongest contrasts, counts and examples. Ask for "every sample in root" or "the full list of lines" when you need more.
 - **Expect IDs, not summaries, for papers.** The assistant returns PubMed IDs; it can only summarise the papers if it also has a literature tool.
 - **Ask for links.** The assistant can give the Grapevine PanGenome site links for the genes it reports, so you can check them in the browser.
@@ -197,6 +220,8 @@ You do not need to name these tools; the assistant picks them. The table is here
 | `expression_for_genes` | Expression by tissue and condition from curated RNA-seq experiments |
 | `pubmed_for_genes` | Publications linked to genes |
 | `gene_sequence` | Genomic, cDNA, CDS or protein sequence |
+| `blast_search` | BLASTs a DNA or protein sequence against up to four genomes and returns the matching genes, or the genomic loci and the genes there |
+| `synteny_blocks` | The syntenic regions of other genomes for a gene or interval, and which chromosomes correspond between two genomes |
 | `mongo_find`, `mongo_lookup_by_ids` | Full records for genes, gene trees, genomes, ontology terms, pathways and QTL |
 
 ## Privacy

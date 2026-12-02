@@ -1,8 +1,8 @@
-_Last updated: November 17, 2026_
+_Last updated: December 2, 2026_
 
 **Ask SorghumBase questions with an AI assistant**
 
-You can ask questions about the SorghumBase pan-genome in plain language and let an AI assistant look up the answers: genes and their function, orthologs and gene trees, presence and absence across the sorghum genomes, expression, QTL, and the EMS and natural-diversity lines that carry loss-of-function alleles. This server holds SorghumBase release 11, with 120 sorghum genomes plus maize, rice, Arabidopsis and other reference species.
+You can ask questions about the SorghumBase pan-genome in plain language and let an AI assistant look up the answers: genes and their function, orthologs and gene trees, presence and absence across the sorghum genomes, expression, QTL, the EMS and natural-diversity lines that carry loss-of-function alleles and the variants behind them, and synteny with rice and maize. You can also BLAST your own sequences against the sorghum genomes. This server holds SorghumBase release 11, with 120 sorghum genomes plus maize, rice, Arabidopsis and other reference species.
 
 The connection uses the Model Context Protocol (MCP), an open standard that lets an AI assistant call tools on a remote server. The SorghumBase MCP server is free and read-only, and it needs no account or sign-in with us. This guide uses Claude because it supports MCP servers on its free plan; other assistants are covered [further down](#other-ai-tools).
 
@@ -108,6 +108,18 @@ How many protein-coding genes in BTx623 v3 have no ortholog in Tx430?
 ```
 A count across two genomes; ask for a sample of the genes if you want examples.
 
+### Synteny
+
+```
+What is the syntenic region of SORBI_3006G095600 in rice, and is it collinear or inverted?
+```
+Synteny blocks from the Compara analysis, with the partner chromosome, interval and orientation.
+
+```
+Which rice chromosome corresponds to each BTx623 v3 chromosome?
+```
+Chromosome correspondence between two genomes, by the length of sequence in shared blocks.
+
 ### Expression
 
 ```
@@ -126,6 +138,11 @@ Combines a gene set with per-organ expression calls.
 Which sorghum lines carry predicted loss-of-function alleles of msd2 (SORBI_3006G095600)? Group them by variant type, and separate EMS mutants from natural diversity lines.
 ```
 Counts by variant type, zygosity and study. EMS mutants are named; large natural-diversity groups show examples, and you can ask for the full list.
+
+```
+What predicted loss-of-function variants are in msd2 (SORBI_3006G095600)? Give each one's position, effect and source study.
+```
+The variants themselves: stop-gained, frameshift and splice-site changes with alleles and source (EVA, the EMS libraries, diversity panels). Variants that disrupt only an alternative transcript are counted separately.
 
 ```
 Which genes does the variant rs162452973 fall in, and is it protein-altering in any genome?
@@ -168,6 +185,20 @@ How well supported is the gene model SORBI_3006G095600? Report its MAKER annotat
 ```
 Annotation quality scores for the gene model.
 
+### BLAST
+
+```
+Search the CDS of SORBI_3006G095600 against the Rio and Tx430 genomes. Where does it map, and which genes are there?
+```
+A BLAST search of the assemblies, which also finds copies that have no gene annotated.
+
+```
+Where does this sequence map in BTx623 v3, Rio and Tx430? Search the whole genomes, not just the genes, and tell me which genes are at each hit.
+>my_sequence
+<paste your DNA or protein sequence here>
+```
+A BLAST search of the assemblies. Each hit is a locus with the genes annotated there; a locus with no genes is unannotated on this site.
+
 ## 5. Browse a gene tree
 
 Ask to *see* a gene tree and the assistant opens an interactive viewer in the conversation instead of describing the tree in text:
@@ -188,6 +219,8 @@ The viewer appears in assistants that support MCP Apps, which include Claude on 
 - **Name the genome.** Gene IDs and coordinates differ between assemblies. Say "BTx623 v3" for the reference whose genes have `SORBI_3…` IDs; BTx623 v5 is a separate genome. Name the line (Tx430, Rio, a specific PI) when you mean another. About 80 of the genomes are in the gene trees; the rest have no ortholog calls.
 - **Be specific.** Name the organ ("inflorescence", "root") and say how to rank or filter. "Rank by root expression and ortholog function" gives a more repeatable answer than "find the best candidates".
 - **Ask for counts before lists.** "How many genes…" is quick; a list of several thousand genes is long and will be cut short.
+- **Ask for orthologs before BLAST.** For a gene that is already on this site, its orthologs from the curated gene trees are quicker and more reliable. Use BLAST for your own sequences, for genomes outside the gene trees, or to look for unannotated copies. One BLAST search covers up to four genomes, with a query of up to 20 kb of DNA or 5,000 amino acids. A search of a whole genome can take a minute; if it is still running, the assistant collects the result when it is ready.
+- **Synteny finds regions, not genes.** A syntenic block can be megabases long. To find the matching gene, ask for the ortholog; to see what lies in the matching region, ask for the genes in it.
 - **Expression and germplasm answers start as summaries.** A gene can have hundreds of expression samples or carrier lines, so the assistant first gets the highlights: tissues, strongest contrasts, counts and examples. Ask for "every sample in root" or "the full list of lines" when you need more.
 - **Expect IDs, not summaries, for papers.** The assistant returns PubMed IDs; it can only summarise the papers if it also has a literature tool.
 - **Ask for links.** The assistant can give SorghumBase links for the genes it reports, so you can check them in the browser.
@@ -218,10 +251,13 @@ You do not need to name these tools; the assistant picks them. The table is here
 | `gene_tree_view` | Opens the interactive gene tree viewer |
 | `expression_for_genes` | Expression by tissue and condition from curated RNA-seq experiments |
 | `vep_for_gene` | Germplasm carrying predicted loss-of-function alleles of a gene |
+| `lof_variants_for_gene` | The predicted loss-of-function variants in a gene, with position, alleles, effect on each transcript and source study |
 | `variant_genes` | The genes a variant (rsID) falls in, across the pan-genome |
 | `saved_searches` | Searches that were saved and shared from the website |
 | `pubmed_for_genes` | Publications linked to genes |
 | `gene_sequence` | Genomic, cDNA, CDS or protein sequence |
+| `blast_search` | BLASTs a DNA or protein sequence against up to four genomes and returns the matching genes, or the genomic loci and the genes there |
+| `synteny_blocks` | The syntenic regions of other genomes for a gene or interval, and which chromosomes correspond between two genomes |
 | `mongo_find`, `mongo_lookup_by_ids` | Full records for genes, gene trees, genomes, ontology terms, pathways and QTL |
 
 ## Privacy

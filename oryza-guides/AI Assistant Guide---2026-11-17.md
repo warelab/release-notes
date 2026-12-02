@@ -1,8 +1,8 @@
-_Last updated: November 17, 2026_
+_Last updated: December 2, 2026_
 
 **Ask the Rice PanGenome questions with an AI assistant**
 
-You can ask questions about the Gramene Rice PanGenome in plain language and let an AI assistant look up the answers: genes and their function, orthologs and gene trees, presence and absence across the _Oryza_ genomes, expression, QTL, and rice lines that carry loss-of-function alleles. This server holds Rice PanGenome release 9, with 28 _Oryza_ genomes (cultivated rice and wild relatives) plus _Leersia_, maize, sorghum, Arabidopsis and other reference species.
+You can ask questions about the Gramene Rice PanGenome in plain language and let an AI assistant look up the answers: genes and their function, orthologs and gene trees, presence and absence across the _Oryza_ genomes, expression, QTL, and rice lines that carry loss-of-function alleles. You can also BLAST your own sequences against the rice genomes. This server holds Rice PanGenome release 9, with 28 _Oryza_ genomes (cultivated rice and wild relatives) plus _Leersia_, maize, sorghum, Arabidopsis and other reference species.
 
 The connection uses the Model Context Protocol (MCP), an open standard that lets an AI assistant call tools on a remote server. The Rice PanGenome MCP server is free and read-only, and it needs no account or sign-in with us. This guide uses Claude because it supports MCP servers on its free plan; other assistants are covered [further down](#other-ai-tools).
 
@@ -158,7 +158,21 @@ Give me the protein sequence of Os03g0407400 in FASTA format.
 ```
 Protein sequence of each transcript; genomic, cDNA and CDS are also available.
 
-**Not on this site:** variant (rsID) lookups, which are available on the [SorghumBase](https://www.sorghumbase.org) server only.
+### BLAST
+
+```
+BLAST the GS3 protein (Os03g0407400) against Oryza glaberrima and IR8. Give the best hit in each with its identity and coverage.
+```
+A protein search of two genomes; the best hits are the GS3 genes of each.
+
+```
+Where does this sequence map in Nipponbare, IR8 and Oryza glaberrima? Search the whole genomes, not just the genes, and tell me which genes are at each hit.
+>my_sequence
+<paste your DNA or protein sequence here>
+```
+A BLAST search of the assemblies. Each hit is a locus with the genes annotated there; a locus with no genes is unannotated on this site.
+
+**Not on this site:** synteny, lists of the loss-of-function variants in a gene (the germplasm question above does work), and variant (rsID) lookups. Variant lookups are available on the [SorghumBase](https://www.sorghumbase.org) server.
 
 ## 5. Browse a gene tree
 
@@ -180,6 +194,7 @@ The viewer appears in assistants that support MCP Apps, which include Claude on 
 - **Name the genome.** Gene IDs and coordinates differ between assemblies. Nipponbare carries three annotation sets; say "Nipponbare (RAP annotation)" for the `Os##g…` gene models, or counts will include all three. Name the genome (IR8, N22, _O. glaberrima_, _O. rufipogon_) when you mean another.
 - **Be specific.** Name the organ ("inflorescence", "root") and say how to rank or filter. "Rank by root expression and ortholog function" gives a more repeatable answer than "find the best candidates".
 - **Ask for counts before lists.** "How many genes…" is quick; a list of several thousand genes is long and will be cut short.
+- **Ask for orthologs before BLAST.** For a gene that is already on this site, its orthologs from the curated gene trees are quicker and more reliable. Use BLAST for your own sequences, for genomes outside the gene trees, or to look for unannotated copies. One BLAST search covers up to four genomes, with a query of up to 20 kb of DNA or 5,000 amino acids. A search of a whole genome can take a minute; if it is still running, the assistant collects the result when it is ready.
 - **Expression and germplasm answers start as summaries.** A gene can have hundreds of expression samples or carrier lines, so the assistant first gets the highlights: tissues, strongest contrasts, counts and examples. Ask for "every sample in root" or "the full list of lines" when you need more.
 - **Expect IDs, not summaries, for papers.** The assistant returns PubMed IDs; it can only summarise the papers if it also has a literature tool.
 - **Ask for links.** The assistant can give the Rice PanGenome site links for the genes it reports, so you can check them in the browser.
@@ -212,6 +227,7 @@ You do not need to name these tools; the assistant picks them. The table is here
 | `vep_for_gene` | Germplasm carrying predicted loss-of-function alleles of a gene |
 | `pubmed_for_genes` | Publications linked to genes |
 | `gene_sequence` | Genomic, cDNA, CDS or protein sequence |
+| `blast_search` | BLASTs a DNA or protein sequence against up to four genomes and returns the matching genes, or the genomic loci and the genes there |
 | `mongo_find`, `mongo_lookup_by_ids` | Full records for genes, gene trees, genomes, ontology terms, pathways and QTL |
 
 ## Privacy
